@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earnify Opt-in — Privacy-first consent widget for web compute monetization</title>
+  <meta name="description" content="A lightweight, customizable JavaScript widget that asks visitors for consent before using Earnify's browser-based web computing to support your site. No ads, no tracking, no data collection.">
+  <link rel="canonical" href="https://earnify.cc/optin/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Earnify Opt-in — Consent widget for web compute">
+  <meta property="og:description" content="Privacy-first consent widget for browser-based web computing. ~4 KB gzipped, zero dependencies.">
+  <meta property="og:image" content="../og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Earnify Opt-in">
+  <meta name="twitter:description" content="Privacy-first consent widget for web compute monetization.">
+  <meta name="twitter:image" content="../og-image.png">
+
+  <style>
+    :root {
+      --bg: #0b0b12;
+      --surface: #13131f;
+      --border: #1e1e33;
+      --text: #c4c4d4;
+      --muted: #6b6b80;
+      --heading: #f0f0f7;
+      --green: #10b981;
+      --green-dim: rgba(16,185,129,0.12);
+      --code-bg: #0c0c18;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: var(--green); color: #000; }
+
+    .wrap { max-width: 820px; margin: 0 auto; padding: 0 20px; }
+
+    /* --- Hero --- */
+    header {
+      text-align: center;
+      padding: 64px 0 40px;
+    }
+    header .logo {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    header .logo span { color: var(--green); }
+    header h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 800;
+      color: var(--heading);
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    header h1 em { font-style: normal; color: var(--green); }
+    header .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header .badges {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-radius: 99px;
+      color: var(--green);
+      background: var(--green-dim);
+      border: 1px solid rgba(16,185,129,0.18);
+    }
+    .badge::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* --- Sections --- */
+    section {
+      margin-bottom: 56px;
+    }
+    section h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    section h2 .hash { color: var(--green); font-weight: 400; }
+    section h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #d0d0e0;
+      margin: 24px 0 8px;
+    }
+    section p, section li {
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    section p + p { margin-top: 8px; }
+    section ul, section ol { padding-left: 22px; margin: 8px 0 16px; }
+    section li { margin-bottom: 4px; }
+    section a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+    section a:hover { color: #fff; }
+
+    /* --- Code blocks --- */
+    .code {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 14px 0 22px;
+      overflow-x: auto;
+      position: relative;
+    }
+    .code pre {
+      font-family: "SF Mono","Fira Code","Cascadia Code","JetBrains Mono",monospace;
+      font-size: 0.77rem;
+      line-height: 1.75;
+      color: #a0a0c0;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin: 0;
+    }
+    .code .k  { color: #c084fc; }  /* keyword/script */
+    .code .s  { color: #34d399; }  /* string */
+    .code .c  { color: #555; }     /* comment */
+    .code .n  { color: #60a5fa; }  /* number / identifier */
+    .code .fn { color: #fbbf24; }  /* function name */
+    .copy {
+      position: absolute; top: 8px; right: 8px;
+      padding: 5px 12px;
+      font-size: 0.7rem; font-weight: 600;
+      border: 1px solid #2a2a3a;
+      border-radius: 6px;
+      background: #1a1a2e; color: var(--muted);
+      cursor: pointer; transition: all .15s;
+      font-family: inherit;
+    }
+    .copy:hover { border-color: var(--green); color: var(--green); }
+    .copy.ok { border-color: var(--green); color: var(--green); }
+
+    /* --- Tables --- */
+    table {
+      width: 100%; border-collapse: collapse;
+      margin: 14px 0 22px; font-size: 0.85rem;
+    }
+    th, td {
+      text-align: left; padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: #d0d0e0; font-weight: 700; font-size: 0.72rem;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    td { color: var(--text); }
+    td:first-child code {
+      background: var(--code-bg); padding: 2px 7px;
+      border-radius: 4px; font-size: 0.83rem; color: #60a5fa;
+      white-space: nowrap;
+    }
+    td em { color: var(--muted); font-style: normal; font-size: 0.82rem; }
+
+    /* --- CPU table --- */
+    .cpu-table td:nth-child(2) { white-space: nowrap; }
+    .cpu-table td code { color: var(--green); background: none; padding: 0; }
+
+    /* --- Demo section --- */
+    .demo-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 32px;
+      text-align: center;
+      margin: 20px 0;
+    }
+    .demo-block p { margin-bottom: 18px; }
+    .btn {
+      display: inline-block;
+      padding: 10px 26px;
+      font-size: 0.85rem; font-weight: 700;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent; color: var(--muted);
+      cursor: pointer; transition: all .15s;
+    }
+    .btn:hover { border-color: var(--green); color: var(--green); }
+    .btn-primary {
+      background: var(--green); color: #000;
+      border-color: var(--green);
+      font-size: 0.9rem; padding: 12px 28px;
+    }
+    .btn-primary:hover { background: #059669; color: #000; }
+
+    /* --- Steps --- */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 16px 0 24px;
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+    }
+    .step .num {
+      font-size: 1.5rem; font-weight: 800;
+      color: var(--green); margin-bottom: 8px;
+      letter-spacing: -0.03em;
+    }
+    .step .title {
+      font-weight: 700; color: var(--heading); margin-bottom: 6px;
+    }
+    .step .desc { font-size: 0.85rem; color: var(--muted); }
+
+    /* --- TOC --- */
+    .toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 20px 0 36px;
+    }
+    .toc .toc-title {
+      font-weight: 700; color: var(--heading); font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+    .toc a { display: block; font-size: 0.85rem; padding: 3px 0; color: var(--muted); text-decoration: none; }
+    .toc a:hover { color: var(--green); }
+
+    /* --- Footer --- */
+    footer {
+      text-align: center; font-size: 0.75rem; color: #444;
+      padding: 32px 0; border-top: 1px solid var(--border); margin-top: 48px;
+    }
+    footer a { color: #555; text-decoration: none; }
+    footer a:hover { color: #888; }
+
+    /* --- Responsive --- */
+    @media (max-width: 600px) {
+      header { padding: 40px 0 28px; }
+      section { margin-bottom: 36px; }
+      .code { padding: 14px; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead tr { display: none; }
+      tr { border-bottom: 1px solid var(--border); padding: 8px 0; }
+      td { border: none; padding: 4px 0; display: flex; gap: 8px; }
+      td::before {
+        content: attr(data-label);
+        font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 0.06em; color: #888; min-width: 90px; flex-shrink: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="wrap">
+
+<!-- ============= HERO ============= -->
+<header>
+  <div class="logo">Earn<span>ify</span></div>
+  <h1>A consent popup for <em>web compute</em> monetization</h1>
+  <p class="subtitle">
+    One JavaScript file. &lt;4 KB gzipped. Zero dependencies.
+    Drop it into any site and ask visitors to support you with idle CPU — no ads, no tracking.
+  </p>
+  <div class="badges">
+    <span class="badge">~4 KB gzipped</span>
+    <span class="badge">Zero deps</span>
+    <span class="badge">localStorage</span>
+    <span class="badge">MIT</span>
+  </div>
+</header>
+
+<!-- ============= TOC ============= -->
+<nav class="toc">
+  <div class="toc-title">On this page</div>
+  <a href="#quick-start">Quick Start</a>
+  <a href="#demo">Live Demo</a>
+  <a href="#how-it-works">How It Works</a>
+  <a href="#options">Configuration Options</a>
+  <a href="#full-example">Full Example</a>
+  <a href="#frameworks">Framework Examples</a>
+  <a href="#wallet">Getting a Wallet</a>
+  <a href="#troubleshooting">Troubleshooting</a>
+</nav>
+
+<!-- ============= QUICK START ============= -->
+<section id="quick-start">
+  <h2><span class="hash">#</span> Quick Start</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="title">Get a wallet</div>
+      <div class="desc">Grab a free Ravencoin address (starts with <code>R</code>, 34 chars) from Trust Wallet, Exodus, or Raven Core.</div>
+    </div>
+    <div class="step">
+      <div class="num">2</div>
+      <div class="title">Upload the file</div>
+      <div class="desc">Place <code>earnify-optin.js</code> anywhere on your server — root, <code>/js/</code>, a CDN, wherever.</div>
+    </div>
+    <div class="step">
+      <div class="num">3</div>
+      <div class="title">Add two tags</div>
+      <div class="desc">Paste the snippet below before <code>&lt;/body&gt;</code> on any page you want to monetize.</div>
+    </div>
+  </div>
+
+  <div class="code">
+    <button class="copy" onclick="copy(this,'qs')">Copy</button>
+    <pre id="qs"><span class="c">&lt;!-- 1. Configure — replace the wallet address with yours --&gt;</span>
+<span class="k">&lt;script&gt;</span>
+<span class="n">window.EarnifyOptin</span> = {
+  <span class="n">wallet</span>: <span class="s">"RYourRavencoinWalletAddress"</span>,
+  <span class="n">cpuPercent</span>: <span class="n">0.2</span>,
+};
+<span class="k">&lt;/script&gt;</span>
+
+<span class="c">&lt;!-- 2. Load the widget --&gt;</span>
+<span class="k">&lt;script </span><span class="n">src</span>=<span class="s">"/path/to/earnify-optin.js"</span><span class="k">&gt;&lt;/script&gt;</span></pre>
+  </div>
+
+  <p>That's it. A popup appears a few seconds after page load. If the visitor clicks "Yes", mining starts. Their choice is remembered — they'll never be asked again.</p>
+  <p><strong>Important:</strong> the config <code>&lt;script&gt;</code> tag <em>must</em> come <em>before</em> the <code>&lt;script src="..."&gt;</code> tag, otherwise the widget won't see your settings.</p>
+</section>
+
+<!-- ============= DEMO ============= -->
+<section id="demo">
+  <h2><span class="hash">#</span> Live Demo</h2>
+  <p>This page is running the widget right now. If you haven't already answered, the popup will appear shortly. Use the button below to reset and test again.</p>
+  <div class="demo-block">
+    <p style="color:var(--muted);font-size:0.9rem;">
+      Popup shows after <strong>3 seconds</strong> &middot; Choice stored as <code>earnify_optin</code> in localStorage &middot; 20% CPU &middot; <strong>No real wallet — demo mode</strong>
+    </p>
+    <button class="btn" id="resetBtn">Reset preference &amp; show popup again</button>
+  </div>
+</section>
+
+<!-- ============= HOW IT WORKS ============= -->
+<section id="how-it-works">
+  <h2><span class="hash">#</span> How It Works</h2>
+
+  <div class="code">
+    <pre><span class="c">  Page loads
+  │
+  ▼
+  ┌─────────────────────────┐
+  │  Check localStorage     │
+  │  Already answered?      │
+  └────┬────────┬───────────┘
+       │        │
+     "1"│      ""│(first visit)
+       ▼        ▼
+   Auto-start  Wait 3s ──▶ Show popup
+                  │
+           ┌──────┴──────┐
+           ▼              ▼
+       "Yes"          "No thanks"
+           │              │
+           ▼              ▼
+      Save "1"        Save "0"
+      Load miner      Do nothing
+      Start hashing
+           │
+           ▼
+      ┌──────────────────────────┐
+      │  Web Workers + WASM      │
+      │  MinotaurX algorithm     │
+      │  Shares → zpool → RVN    │
+      │  Badge: "Computing…"     │
+      └──────────────────────────┘</span></pre>
+  </div>
+
+  <ol>
+    <li><strong>Consent check</strong> — widget reads <code>localStorage</code>. If previously accepted (<code>"1"</code>), mining auto-resumes silently. If declined (<code>"0"</code>), nothing happens. First visit → popup shown.</li>
+    <li><strong>Popup</strong> — centered modal overlay with customizable heading, body, and two buttons. Appears after the configured <code>delay</code>.</li>
+    <li><strong>On accept</strong> — preference is saved, miner module is dynamically loaded via <code>import()</code>, and <code>autoMine(wallet, cpuPercent)</code> is called.</li>
+    <li><strong>Mining</strong> — dedicated Web Workers run MinotaurX hashing in WASM. Zero impact on page scroll/animation. A discreet "Computing…" badge appears bottom-right with a stop link.</li>
+    <li><strong>Payout</strong> — valid shares go to zpool, auto-exchanged to Ravencoin at your wallet. Track earnings at <code>zpool.ca/wallet/YOUR_ADDRESS</code>.</li>
+  </ol>
+</section>
+
+<!-- ============= CONFIGURATION ============= -->
+<section id="options">
+  <h2><span class="hash">#</span> Configuration Options</h2>
+  <p>All options go on <code>window.EarnifyOptin</code> before loading the script. Only <code>wallet</code> is required.</p>
+
+  <h3>wallet <em>— string — required</em></h3>
+  <p>Your Ravencoin wallet address. Must start with <code>R</code> and be 34 characters long.</p>
+
+  <h3>cpuPercent <em>— number — default: 0.2</em></h3>
+  <p>Fraction of CPU threads allocated for mining. One thread is always reserved for the Earnify developer, so effective user load is: <code>max(1, round(threads × cpuPercent))</code> with at least 1 thread for dev.</p>
+  <table class="cpu-table">
+    <tr><th>Value</th><th>CPU Load</th><th>4-core CPU</th><th>8-core CPU</th><th>16-core CPU</th></tr>
+    <tr><td><code>0.05</code></td><td>5%</td><td>1 thread</td><td>1 thread</td><td>1 thread</td></tr>
+    <tr><td><code>0.1</code></td><td>10%</td><td>1 thread</td><td>1 thread</td><td>2 threads</td></tr>
+    <tr><td><code>0.2</code></td><td>20%</td><td>1 thread</td><td>2 threads</td><td>3 threads</td></tr>
+    <tr><td><code>0.5</code></td><td>50%</td><td>2 threads</td><td>4 threads</td><td>8 threads</td></tr>
+    <tr><td><code>0.75</code></td><td>75%</td><td>3 threads</td><td>6 threads</td><td>12 threads</td></tr>
+    <tr><td><code>1</code></td><td>100%</td><td>4 threads</td><td>8 threads</td><td>15 threads</td></tr>
+  </table>
+  <p>Values &gt; 1 are treated as exact thread counts (capped at <code>hardwareConcurrency</code>).</p>
+
+  <h3>Full options table</h3>
+  <table>
+    <tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr>
+    <tr><td data-label="Option"><code>wallet</code></td><td data-label="Type">string</td><td data-label="Default"><em>required</em></td><td data-label="Description">Your Ravencoin wallet address</td></tr>
+    <tr><td data-label="Option"><code>cpuPercent</code></td><td data-label="Type">number</td><td data-label="Default"><code>0.2</code></td><td data-label="Description">Fraction of CPU threads (0.1=10%, 0.5=50%, 1=100%)</td></tr>
+    <tr><td data-label="Option"><code>delay</code></td><td data-label="Type">number</td><td data-label="Default"><code>3000</code></td><td data-label="Description">Milliseconds before showing popup after page load</td></tr>
+    <tr><td data-label="Option"><code>persist</code></td><td data-label="Type">boolean</td><td data-label="Default"><code>true</code></td><td data-label="Description">Remember visitor choice in localStorage</td></tr>
+    <tr><td data-label="Option"><code>storageKey</code></td><td data-label="Type">string</td><td data-label="Default"><code>"earnify_optin"</code></td><td data-label="Description">localStorage key for stored preference</td></tr>
+    <tr><td data-label="Option"><code>zIndex</code></td><td data-label="Type">number</td><td data-label="Default"><code>999999</code></td><td data-label="Description">CSS z-index for overlay and badge</td></tr>
+    <tr><td data-label="Option"><code>headingText</code></td><td data-label="Type">string</td><td data-label="Default"><code>"Support this site"</code></td><td data-label="Description">Popup heading</td></tr>
+    <tr><td data-label="Option"><code>bodyText</code></td><td data-label="Type">string</td><td data-label="Default"><em>see source</em></td><td data-label="Description">Popup body. Use <code>\n</code> for line breaks</td></tr>
+    <tr><td data-label="Option"><code>acceptText</code></td><td data-label="Type">string</td><td data-label="Default"><code>"Yes, support this site"</code></td><td data-label="Description">Accept button label</td></tr>
+    <tr><td data-label="Option"><code>declineText</code></td><td data-label="Type">string</td><td data-label="Default"><code>"No thanks"</code></td><td data-label="Description">Decline button label</td></tr>
+    <tr><td data-label="Option"><code>onAccept</code></td><td data-label="Type">function</td><td data-label="Default"><code>null</code></td><td data-label="Description">Called when visitor clicks accept</td></tr>
+    <tr><td data-label="Option"><code>onDecline</code></td><td data-label="Type">function</td><td data-label="Default"><code>null</code></td><td data-label="Description">Called when visitor clicks decline</td></tr>
+    <tr><td data-label="Option"><code>onStart</code></td><td data-label="Type">function</td><td data-label="Default"><code>null</code></td><td data-label="Description">Called with thread count after mining starts: <code>fn(threads)</code></td></tr>
+    <tr><td data-label="Option"><code>onError</code></td><td data-label="Type">function</td><td data-label="Default"><code>null</code></td><td data-label="Description">Called with <code>Error</code> if mining fails: <code>fn(err)</code></td></tr>
+  </table>
+</section>
+
+<!-- ============= FULL EXAMPLE ============= -->
+<section id="full-example">
+  <h2><span class="hash">#</span> Full Example</h2>
+  <p>A complete page with every option configured:</p>
+  <div class="code">
+    <button class="copy" onclick="copy(this,'full')">Copy</button>
+    <pre id="full"><span class="c">&lt;!DOCTYPE html&gt;</span>
+<span class="k">&lt;html&gt;</span>
+<span class="k">&lt;head&gt;</span> <span class="k">&lt;title&gt;</span>My Site<span class="k">&lt;/title&gt; &lt;/head&gt;</span>
+<span class="k">&lt;body&gt;</span>
+
+  <span class="k">&lt;h1&gt;</span>Welcome to my site<span class="k">&lt;/h1&gt;</span>
+  <span class="k">&lt;p&gt;</span>Your content here…<span class="k">&lt;/p&gt;</span>
+
+  <span class="k">&lt;script&gt;</span>
+  <span class="n">window.EarnifyOptin</span> = {
+    <span class="n">wallet</span>:      <span class="s">"RWmCvzsoC7CfM5Fh6moR3g2Xk3J566nD3m"</span>,
+    <span class="n">cpuPercent</span>:  <span class="n">0.2</span>,
+    <span class="n">delay</span>:       <span class="n">4000</span>,
+    <span class="n">persist</span>:     <span class="n">true</span>,
+    <span class="n">headingText</span>: <span class="s">"Keep us ad-free"</span>,
+    <span class="n">bodyText</span>:    <span class="s">"Like what you see?\nHelp us stay independent by sharing a fraction of your idle CPU while you browse.\nNo data collected. No tracking. Cancel anytime."</span>,
+    <span class="n">acceptText</span>:  <span class="s">"Sure, help out"</span>,
+    <span class="n">declineText</span>: <span class="s">"Not right now"</span>,
+    <span class="n">onAccept</span>:   <span class="k">function</span>() { <span class="fn">console</span>.<span class="fn">log</span>(<span class="s">"User opted in"</span>); },
+    <span class="n">onDecline</span>:  <span class="k">function</span>() { <span class="fn">console</span>.<span class="fn">log</span>(<span class="s">"User opted out"</span>); },
+    <span class="n">onStart</span>:    <span class="k">function</span>(<span class="n">threads</span>) { <span class="fn">console</span>.<span class="fn">log</span>(<span class="s">"Mining on"</span>, <span class="n">threads</span>, <span class="s">"threads"</span>); },
+    <span class="n">onError</span>:    <span class="k">function</span>(<span class="n">err</span>)  { <span class="fn">console</span>.<span class="fn">error</span>(<span class="n">err</span>); },
+  };
+  <span class="k">&lt;/script&gt;</span>
+  <span class="k">&lt;script </span><span class="n">src</span>=<span class="s">"earnify-optin.js"</span><span class="k">&gt;&lt;/script&gt;</span>
+
+<span class="k">&lt;/body&gt;</span>
+<span class="k">&lt;/html&gt;</span></pre>
+  </div>
+</section>
+
+<!-- ============= FRAMEWORKS ============= -->
+<section id="frameworks">
+  <h2><span class="hash">#</span> Framework Examples</h2>
+
+  <h3>React</h3>
+  <div class="code">
+    <button class="copy" onclick="copy(this,'react')">Copy</button>
+    <pre id="react"><span class="c">// public/index.html — add before &lt;/body&gt;</span>
+<span class="k">&lt;script&gt;</span>
+<span class="n">window.EarnifyOptin</span> = { <span class="n">wallet</span>: <span class="s">"R..."</span>, <span class="n">cpuPercent</span>: <span class="n">0.2</span> };
+<span class="k">&lt;/script&gt;</span>
+<span class="k">&lt;script </span><span class="n">src</span>=<span class="s">"%PUBLIC_URL%/earnify-optin.js"</span><span class="k">&gt;&lt;/script&gt;</span>
+
+<span class="c">// Or load dynamically in a component:</span>
+<span class="k">import</span> { <span class="n">useEffect</span> } <span class="k">from</span> <span class="s">"react"</span>;
+
+<span class="k">function</span> <span class="fn">App</span>() {
+  <span class="fn">useEffect</span>(() => {
+    <span class="n">window.EarnifyOptin</span> = { <span class="n">wallet</span>: <span class="s">"R..."</span>, <span class="n">cpuPercent</span>: <span class="n">0.2</span> };
+    <span class="k">const</span> <span class="n">s</span> = <span class="n">document</span>.<span class="fn">createElement</span>(<span class="s">"script"</span>);
+    <span class="n">s</span>.<span class="n">src</span> = <span class="s">"/earnify-optin.js"</span>;
+    <span class="n">document</span>.<span class="n">body</span>.<span class="fn">appendChild</span>(<span class="n">s</span>);
+    <span class="k">return</span> () => { <span class="n">s</span>.<span class="fn">remove</span>(); };
+  }, []);
+  <span class="k">return</span> <span class="k">&lt;div&gt;</span>Your app<span class="k">&lt;/div&gt;</span>;
+}</pre>
+  </div>
+
+  <h3>Next.js</h3>
+  <div class="code">
+    <button class="copy" onclick="copy(this,'next')">Copy</button>
+    <pre id="next"><span class="c">// app/layout.tsx</span>
+<span class="k">import</span> <span class="n">Script</span> <span class="k">from</span> <span class="s">"next/script"</span>;
+
+<span class="k">export default function</span> <span class="fn">RootLayout</span>({ <span class="n">children</span> }) {
+  <span class="k">return</span> (
+    <span class="k">&lt;html&gt;</span>
+      <span class="k">&lt;body&gt;</span>
+        {<span class="n">children</span>}
+        <span class="k">&lt;Script</span> <span class="n">id</span>=<span class="s">"earnify-config"</span> <span class="n">strategy</span>=<span class="s">"afterInteractive"</span><span class="k">&gt;</span>
+          {<span class="s">`window.EarnifyOptin={wallet:"R...",cpuPercent:0.2}`</span>}
+        <span class="k">&lt;/Script&gt;</span>
+        <span class="k">&lt;Script</span> <span class="n">src</span>=<span class="s">"/earnify-optin.js"</span> <span class="n">strategy</span>=<span class="s">"afterInteractive"</span> <span class="k">/&gt;</span>
+      <span class="k">&lt;/body&gt;</span>
+    <span class="k">&lt;/html&gt;</span>
+  );
+}</pre>
+  </div>
+
+  <h3>Vue / Nuxt</h3>
+  <div class="code">
+    <button class="copy" onclick="copy(this,'vue')">Copy</button>
+    <pre id="vue"><span class="c">&lt;!-- app.vue or layout --&gt;</span>
+<span class="k">&lt;script</span> <span class="n">setup</span><span class="k">&gt;</span>
+<span class="fn">useHead</span>({
+  <span class="n">script</span>: [
+    { <span class="n">innerHTML</span>: <span class="s">"window.EarnifyOptin={wallet:'R...',cpuPercent:0.2}"</span> },
+    { <span class="n">src</span>: <span class="s">"/earnify-optin.js"</span> },
+  ],
+});
+<span class="k">&lt;/script&gt;</span></pre>
+  </div>
+
+  <h3>Plain HTML / Static Site</h3>
+  <div class="code">
+    <button class="copy" onclick="copy(this,'html')">Copy</button>
+    <pre id="html"><span class="c">&lt;!-- Before &lt;/body&gt; --&gt;</span>
+<span class="k">&lt;script&gt;</span>
+<span class="n">window.EarnifyOptin</span> = { <span class="n">wallet</span>: <span class="s">"R..."</span>, <span class="n">cpuPercent</span>: <span class="n">0.2</span> };
+<span class="k">&lt;/script&gt;</span>
+<span class="k">&lt;script </span><span class="n">src</span>=<span class="s">"/earnify-optin.js"</span><span class="k">&gt;&lt;/script&gt;</span></pre>
+  </div>
+
+  <h3>WordPress</h3>
+  <p>WordPress users should use the <a href="../earnify-wp/">Earnify WordPress plugin</a> instead. It provides an admin settings page with wallet input, CPU slider, and audience targeting (all visitors, logged-in only, or logged-out only).</p>
+</section>
+
+<!-- ============= WALLET ============= -->
+<section id="wallet">
+  <h2><span class="hash">#</span> Getting a Ravencoin Wallet</h2>
+
+  <table>
+    <tr><th>Platform</th><th>Recommended</th><th>Notes</th></tr>
+    <tr><td data-label="Platform">Desktop</td><td data-label="Recommended"><a href="https://ravencoin.org/download/">Raven Core</a>, <a href="https://exodus.com/ravencoin-wallet">Exodus</a></td><td data-label="Notes">Full node is most secure</td></tr>
+    <tr><td data-label="Platform">Mobile</td><td data-label="Recommended"><a href="https://trustwallet.com/">Trust Wallet</a>, Exodus, Guarda</td><td data-label="Notes">Quick setup, free</td></tr>
+    <tr><td data-label="Platform">Browser ext.</td><td data-label="Recommended"><a href="https://exodus.com/">Exodus Web3 Wallet</a></td><td data-label="Notes">Convenient for web use</td></tr>
+  </table>
+
+  <p><strong>Important:</strong> Use a wallet you control. Exchange deposit addresses (Binance, Coinbase, Kraken) may not work for mining pool payouts. Your address will look like <code>RWmCvzsoC7CfM5Fh6moR3g2Xk3J566nD3m</code> — starts with <code>R</code>, 34 characters.</p>
+  <p>Track earnings at <a href="https://zpool.ca">zpool.ca/wallet/YOUR_ADDRESS</a>.</p>
+</section>
+
+<!-- ============= TROUBLESHOOTING ============= -->
+<section id="troubleshooting">
+  <h2><span class="hash">#</span> Troubleshooting</h2>
+
+  <h3>Popup doesn't appear</h3>
+  <ul>
+    <li>Open the browser console (F12) — look for <code>[Earnify Opt-in]</code> messages.</li>
+    <li>If you see <em>"No wallet configured"</em>, your config <code>&lt;script&gt;</code> tag is loading <em>after</em> <code>earnify-optin.js</code>. Move it above.</li>
+    <li>You may have already answered — check <code>localStorage.getItem("earnify_optin")</code> in the console. Clear it with <code>localStorage.removeItem("earnify_optin")</code> and reload.</li>
+    <li>The <code>delay</code> may be set too high. Set it to <code>0</code> for testing.</li>
+  </ul>
+
+  <h3>Mining doesn't start after clicking "Yes"</h3>
+  <ul>
+    <li>Check the console for errors. The widget logs warnings prefixed with <code>[Earnify Opt-in]</code>.</li>
+    <li>Ad blockers or privacy extensions (uBlock, Privacy Badger, Brave Shields) may block connections to mining pools. Try disabling them.</li>
+    <li>The dynamic <code>import()</code> of <code>https://earnify.cc/miner.js</code> may fail if the CDN is unreachable. Check your network.</li>
+    <li>Browser must support Web Workers, WebAssembly, ES modules, and dynamic <code>import()</code> (Chrome 80+, Firefox 78+, Safari 14+).</li>
+  </ul>
+
+  <h3>High CPU usage or fans spinning</h3>
+  <ul>
+    <li>Reduce <code>cpuPercent</code>. Try <code>0.1</code> (10%) or <code>0.05</code> (5%). Even 1 thread produces meaningful hashrate.</li>
+    <li>On a high-core CPU, <code>0.2</code> on a 16-core machine = 3 threads + 1 dev = 4 threads total. Adjust accordingly.</li>
+    <li>The widget resolves threads as <code>max(1, round(navigator.hardwareConcurrency × cpuPercent))</code>.</li>
+  </ul>
+
+  <h3>Visitors are unhappy</h3>
+  <ul>
+    <li>Add a brief explanation above the widget on your page: <em>"This site uses optional web computing to stay ad-free. You'll be asked once — you can say no at any time."</em></li>
+    <li>Link to Earnify's privacy page or your own.</li>
+    <li>Make sure <code>bodyText</code> clearly explains that no data is collected and mining can be stopped anytime.</li>
+    <li>Consider increasing <code>delay</code> so the popup doesn't interrupt the reading experience.</li>
+  </ul>
+
+  <h3>Brave browser blocks it</h3>
+  <ul>
+    <li>Brave's built-in Shields may block the mining pool WebSocket connection even after consent. Users can disable Shields for your site, but you should mention this in your <code>bodyText</code> if Brave is a significant portion of your audience.</li>
+  </ul>
+</section>
+
+<!-- ============= BROWSER SUPPORT ============= -->
+<section>
+  <h2><span class="hash">#</span> Browser Support</h2>
+  <table>
+    <tr><th>Browser</th><th>Minimum Version</th><th>Notes</th></tr>
+    <tr><td data-label="Browser">Chrome</td><td data-label="Version">80+</td><td data-label="Notes">Fully supported</td></tr>
+    <tr><td data-label="Browser">Firefox</td><td data-label="Version">78+</td><td data-label="Notes">Fully supported</td></tr>
+    <tr><td data-label="Browser">Safari</td><td data-label="Version">14+</td><td data-label="Notes">Fully supported</td></tr>
+    <tr><td data-label="Browser">Edge</td><td data-label="Version">80+</td><td data-label="Notes">Chromium-based, fully supported</td></tr>
+    <tr><td data-label="Browser">Brave</td><td data-label="Version">Any</td><td data-label="Notes">May block mining connections via Shields</td></tr>
+    <tr><td data-label="Browser">Opera</td><td data-label="Version">67+</td><td data-label="Notes">Fully supported</td></tr>
+  </table>
+  <p>Requirements: Web Workers, WebAssembly, ES modules, dynamic <code>import()</code>, <code>localStorage</code>.</p>
+</section>
+
+<!-- ============= PRIVACY ============= -->
+<section>
+  <h2><span class="hash">#</span> Privacy</h2>
+  <ul>
+    <li><strong>No cookies</strong> — preference stored in <code>localStorage</code> only</li>
+    <li><strong>No tracking</strong> — no analytics, no fingerprinting, no third-party requests before consent</li>
+    <li><strong>No data collection</strong> — the widget itself sends nothing anywhere. Only the Earnify miner (after opt-in) opens a WebSocket to the mining pool</li>
+    <li><strong>GDPR-friendly</strong> — explicit opt-in before any compute or network activity</li>
+  </ul>
+</section>
+
+<footer>
+  <a href="https://earnify.cc">Earnify</a> — Open-source browser-based compute monetization &middot;
+  <a href="../">Home</a> &middot;
+  <a href="https://github.com/anomalyco/earnify">GitHub</a> &middot;
+  <a href="../README.md">Project README</a>
+</footer>
+
+</div><!-- /.wrap -->
+
+<!-- ============= WIDGET ============= -->
+<script>
+window.EarnifyOptin = {
+  wallet: "RWmCvzsoC7CfM5Fh6moR3g2Xk3J566nD3m",
+  cpuPercent: 0.2,
+  delay: 3000,
+};
+</script>
+<script src="earnify-optin.js"></script>
+<!-- ================================ -->
+
+<script>
+(function(){
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    try { localStorage.removeItem("earnify_optin"); } catch (_) {}
+    location.reload();
+  });
+
+  window.copy = function (btn, id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var clone = el.cloneNode(true);
+    clone.querySelectorAll(".c,.k,.s,.n,.fn").forEach(function(s){ s.replaceWith(s.textContent); });
+    var txt = clone.textContent;
+    navigator.clipboard.writeText(txt).then(function () {
+      btn.textContent = "Copied!";
+      btn.classList.add("ok");
+      setTimeout(function () { btn.textContent = "Copy"; btn.classList.remove("ok"); }, 1500);
+    }).catch(function () {
+      btn.textContent = "Failed";
+      setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+    });
+  };
+})();
+</script>
+
+</body>
+</html>
